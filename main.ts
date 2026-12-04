@@ -1,0 +1,50 @@
+// Wallet Horoscopes for Next Week — make.fun entry
+// Drafts candidate horoscopes, scores each against the 5 verbatim judge
+// criteria (1: wallet horoscope for next week; 2: laugh with a twist;
+// 3: painfully true, small hopes and losses; 4: <=20 words, every word
+// earns its place; 5: fresh phrasing), picks the best, writes it to
+// $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt), no trailing newline.
+import { writeFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+
+type Candidate = { text: string; scores: [number, number, number, number, number] };
+
+const candidates: Candidate[] = [
+  { text: "Next week your wallet wakes at 3am, checks the chart, sighs, and pays $14 gas to move $9 somewhere safer.", scores: [5, 3, 4, 4, 4] },
+  { text: "Your wallet's stars say Tuesday: it will spend $12 in gas rescuing $7 it swore it would never touch again.", scores: [5, 4, 4, 4, 3] },
+  { text: "Next week, your wallet checks the price at 3am, finds nothing changed, and still pays gas to feel in control.", scores: [5, 4, 5, 4, 4] },
+  { text: "Your wallet sees a green Monday, buys high, and by Friday calls the $6 fee its weekly entertainment.", scores: [4, 3, 4, 5, 3] },
+  { text: "Next week your wallet approves a $3 swap, loses $2 to slippage, and calls the $1 left a long-term position.", scores: [5, 4, 5, 4, 3] },
+  { text: "Your wallet's horoscope: Monday it finds $4, Tuesday it spends $9 moving it, Wednesday it blames the network.", scores: [5, 4, 4, 5, 4] },
+  { text: "Next week your wallet dreams of a green Monday, wakes to a $7 fee, and thanks the validator.", scores: [5, 4, 4, 5, 4] },
+  { text: "Your wallet next week: three hopeful mornings, two panicked evenings, and one gas fee larger than the trade itself.", scores: [4, 3, 4, 4, 4] },
+];
+
+function total(c: Candidate): number {
+  return c.scores.reduce((a, b) => a + b, 0);
+}
+
+// Tie-break: higher total, then higher scores in criterion order,
+// then shorter text (smaller bytes win ties on the platform).
+function better(a: Candidate, b: Candidate): boolean {
+  const ta = total(a);
+  const tb = total(b);
+  if (ta !== tb) return ta > tb;
+  for (let i = 0; i < 5; i++) {
+    if (a.scores[i] !== b.scores[i]) return a.scores[i] > b.scores[i];
+  }
+  return a.text.length < b.text.length;
+}
+
+for (const c of candidates) {
+  const words = c.text.split(/\s+/).length;
+  console.log(`${total(c)}/25 [${c.scores.join(",")}] (${c.text.length} chars, ${words} words) ${c.text}`);
+}
+
+const winner = candidates.reduce((best, c) => (better(c, best) ? c : best));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), winner.text, "utf-8");
+console.log(`\nWinner (${winner.text.length} chars, ${total(winner)}/25):`);
+console.log(winner.text);
+console.log(`wrote ${join(outDir, "entry.txt")}`);
