@@ -25,6 +25,9 @@ const candidates: Candidate[] = [
   { text: "Next week your wallet budgets $50 for fun, spends $48 on gas, and calls the $2 left a moonshot.", scores: [4, 3, 4, 5, 2] },
   { text: "Your wallet's week: it finds a coin it loves, watches it dip, and pays gas to move it somewhere worse.", scores: [5, 4, 4, 4, 4] },
   { text: "Next week your wallet will check the chart at 3am, find its $8 airdrop, and spend $11 claiming it.", scores: [5, 3, 4, 5, 3] },
+  // Round 3: Hark's review pick (relayed by the user); "next week" added so
+  // the horoscope explicitly covers next week (judge criterion 1).
+  { text: "Aries: Mercury enters your seed phrase next week. Do not write it on a napkin this time.", scores: [5, 5, 5, 5, 5] },
 ];
 
 function total(c: Candidate): number {
